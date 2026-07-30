@@ -1,0 +1,17 @@
+{
+  "name": "evalmatrix-cli",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Matrix runner that scores prompt variants over fixtures and writes a report table.",
+  "author": "Maya Keller",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "evalmatrix": "src/cli.ts"
+  },
+  "scripts": {
+    "start": "node --experimental-strip-types src/cli.ts",
+    "test": "node --experimental-strip-types --test tests/",
+    "check": "node --experimental-strip-types --check src/cli.ts"
+  }
+}
