@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { listValue, parseIni } from "../src/ini.ts";
 import { CRITERIA, expandMatrix, scoreFor, specFromIni, summarise } from "../src/matrix.ts";
 import { renderJson, renderMarkdown } from "../src/report.ts";
+import { parseArgs } from "../src/cli.ts";
 
 const SAMPLE = [
   "[matrix]",
@@ -93,4 +94,25 @@ test("renderJson round-trips through JSON.parse", () => {
   };
   assert.equal(payload.rows.length, rows.length);
   assert.equal(typeof payload.summary.overall, "number");
+});
+
+test("parseArgs accepts a matrix file and output flags", () => {
+  const options = parseArgs(["matrix.ini", "--out", "report.md", "--repeats", "4"]);
+  assert.equal(options.matrixPath, "matrix.ini");
+  assert.equal(options.outPath, "report.md");
+  assert.equal(options.format, "markdown");
+  assert.equal(options.repeats, 4);
+});
+
+test("parseArgs switches to json output", () => {
+  const options = parseArgs(["matrix.ini", "--json"]);
+  assert.equal(options.format, "json");
+  assert.equal(options.outPath, null);
+});
+
+test("parseArgs rejects unknown flags and missing values", () => {
+  assert.throws(() => parseArgs(["matrix.ini", "--bogus"]), /unknown flag/);
+  assert.throws(() => parseArgs(["matrix.ini", "--out"]), /--out requires a path/);
+  assert.throws(() => parseArgs(["matrix.ini", "--repeats", "zero"]), /positive integer/);
+  assert.throws(() => parseArgs([]), /exactly one matrix file/);
 });
